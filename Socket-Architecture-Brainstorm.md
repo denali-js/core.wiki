@@ -36,6 +36,7 @@ This page tracks our discussion / brainstorming around how Denali should support
 ## Library options
 
 * Socket.io?
+* Primus?
 * Websockets?
 * Third party vendors?
   * Pusher
