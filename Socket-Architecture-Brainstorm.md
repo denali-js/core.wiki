@@ -43,3 +43,5 @@ This page tracks our discussion / brainstorming around how Denali should support
   * Pubnub
 
 ## Implementation notes
+
+* Does Denali ship with a client side library? I.e. something that would handle room/channel membership, presence, etc (if the underlying primitive supports that)
