@@ -31,6 +31,7 @@ This page tracks our discussion / brainstorming around how Denali should support
 ## Primitives
 
 * Channels / Rooms
+  - Along the lines of `this.channel('chat.{id}', 'chatRoom')` in the router.
 * "Unified" actions (i.e. actions that can be invoked by HTTP or sockets, with the transport's specifics abstracted away)
 
 ## Library options
