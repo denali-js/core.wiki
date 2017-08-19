@@ -14,3 +14,21 @@ On the other hand, bundlers introduce a non-trivial amount of complexity to the 
 
 * Denali leans heavily on dynamic imports via the container injections, which cannot be analyzed statically, meaning we miss out on a lot of the benefits of tree shaking
 * Bundlers work best if you are dealing with the complete source code at build time. But Denali addons are precompiled before publishing, so the consuming app's bundler would need to consume the precompiled bundle for each addon. This becomes [problematic](https://github.com/rollup/rollup-plugin-commonjs/issues/139) by itself, and even worse with deep imports (i.e. how would the bundler import handle `import 'denali-auth/actions/login'` if denali-auth only shipped with the bundled `addon.js` file).
+
+## Building and Packaging
+
+Denali's addons are precompiled before publishing to speed up development cycles (no reason to wait for addons to compile every time you serve your app locally) and improve robustness (no "it compiled different on my machine").
+
+There's a few constraints and use cases we designed Denali's building and packaging system around:
+
+1. Addons should precompile (therefore, published npm packages need the compiled files)
+2. Developers should be able to specify a Denali addon via a git dependency
+3. Compiled files should not be checked into source control
+4. Addon authors should be able to use standard `npm link` commands to develop their addons, and `npm publish` commands to publish them
+5. App authors should be able to "deep import" specific files from an addon (i.e. `import 'denali-auth/actions/login'` without specifying build directories (i.e. not `import 'denali-auth/dist/actions/login'`).
+
+(1), (2), and (3), taken together, are effectively impossible. You can't have all addons precompile, be able to use a git repo as the dependency, and not check files into source control. So we relax (1) slightly - addons specified by git repo (or marked as in development) will build on-the-fly.
+
+(4) and (5) together are tricky - normally, if you `npm link` from a project with a `dist/` folder, you need to include the `dist/` in any deep imports. However, as (5) hints, including `dist/` in the import path is both confusing/surprising, and leaks information about how the addon was precompiled, which may change without notice.
+
+To handle (4) and (5), we do a bit of sleight-of-hand: we patch Node's module lookup to automatically look in the `dist` folder of an addon when deep importing.
