@@ -27,8 +27,10 @@ There's a few constraints and use cases we designed Denali's building and packag
 4. Addon authors should be able to use standard `npm link` commands to develop their addons, and `npm publish` commands to publish them
 5. App authors should be able to "deep import" specific files from an addon (i.e. `import 'denali-auth/actions/login'` without specifying build directories (i.e. not `import 'denali-auth/dist/actions/login'`).
 
-(1), (2), and (3), taken together, are effectively impossible. You can't have all addons precompile, be able to use a git repo as the dependency, and not check files into source control. So we relax (1) slightly - addons specified by git repo (or marked as in development) will build on-the-fly.
+(1), (2), and (3), taken together, are effectively impossible. You can't have all addons precompile, be able to use a git repo as the dependency, and not check files into source control. So we relax (1) slightly - addons specified by git repo (or marked as in development, or more generally missing their compiled output) will build on-the-fly.
 
 (4) and (5) together are tricky - normally, if you `npm link` from a project with a `dist/` folder, you need to include the `dist/` in any deep imports. However, as (5) hints, including `dist/` in the import path is both confusing/surprising, and leaks information about how the addon was precompiled, which may change without notice.
 
-To handle (4) and (5), we do a bit of sleight-of-hand: we patch Node's module lookup to automatically look in the `dist` folder of an addon when deep importing.
+We could change the build output to the root of an addon, meaning no `dist/` path is necessary. But that makes addon authors have to deal with built files cluttering their project root while developing.
+
+So to handle (4) and (5), we do a bit of sleight-of-hand: we patch Node's module lookup to automatically look in the `dist` folder of an addon when deep importing.
