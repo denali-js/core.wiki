@@ -1,1 +1,0 @@
-Moved to http://discuss.denalijs.org/t/sockets-realtime-support/29
