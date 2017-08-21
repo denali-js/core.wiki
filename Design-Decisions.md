@@ -15,6 +15,10 @@ On the other hand, bundlers introduce a non-trivial amount of complexity to the 
 * Denali leans heavily on dynamic imports via the container injections, which cannot be analyzed statically, meaning we miss out on a lot of the benefits of tree shaking
 * Bundlers work best if you are dealing with the complete source code at build time. But Denali addons are precompiled before publishing, so the consuming app's bundler would need to consume the precompiled bundle for each addon. This becomes [problematic](https://github.com/rollup/rollup-plugin-commonjs/issues/139) by itself, and even worse with deep imports (i.e. how would the bundler import handle `import 'denali-auth/actions/login'` if denali-auth only shipped with the bundled `addon.js` file).
 
+### Does this mean Denali will never use a bundler?
+
+Nope. It just means that, given the various competing priorities in the project, and the scare contributor time available, it's not on the roadmap for the foreseeable future. That said, if you want to propose a plan for how Denali would leverage a bundler (be sure to address the shortcomings above!) and PR it - go for it!
+
 ## Building and Packaging
 
 Denali's addons are precompiled before publishing to speed up development cycles (no reason to wait for addons to compile every time you serve your app locally) and improve robustness (no "it compiled different on my machine").
