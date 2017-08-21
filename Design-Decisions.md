@@ -21,16 +21,16 @@ Denali's addons are precompiled before publishing to speed up development cycles
 
 There's a few constraints and use cases we designed Denali's building and packaging system around:
 
-1. Addons should precompile (therefore, published npm packages need the compiled files)
-2. Developers should be able to specify a Denali addon via a git dependency
-3. Compiled files should not be checked into source control
-4. Addon authors should be able to use standard `npm link` commands to develop their addons, and `npm publish` commands to publish them
+1. Addons should precompile (therefore, published npm packages need the compiled files) to avoid the app author's performance hit of compiling on the fly every time
+2. Should be able to specify a Denali addon via a git dependency (i.e. `"denali-auth": "git+ssh://github.com/my-fork"`)
+3. Compiled files should not be checked into source control so as not to clutter git history for addons.
+4. Addon authors should be able to use standard `npm link` commands to develop their addons, and `npm publish` commands to publish them. Any caveats to the normal process should be automatically handled in the addon blueprint (i.e. needing a prepublish script is okay, as long as it can be included in the addon blueprint and it doesn't require addon authors to remember to do something different)
 5. App authors should be able to "deep import" specific files from an addon (i.e. `import 'denali-auth/actions/login'` without specifying build directories (i.e. not `import 'denali-auth/dist/actions/login'`).
 
-(1), (2), and (3), taken together, are effectively impossible. You can't have all addons precompile, be able to use a git repo as the dependency, and not check files into source control. So we relax (1) slightly - addons specified by git repo (or marked as in development, or more generally missing their compiled output) will build on-the-fly.
+(1), (2), and (3), taken together, are effectively impossible. If you don't check files into source control, that means you can't use an addon via a git dependency and expect it to be precompiled. So we relax (1) slightly - addons specified by git repo (or marked as in development, or more generally missing their compiled output) will build on-the-fly, but normally installed packages from npm should be precompiled, minimizing the performance hit.
 
-(4) and (5) together are tricky - normally, if you `npm link` from a project with a `dist/` folder, you need to include the `dist/` in any deep imports. However, as (5) hints, including `dist/` in the import path is both confusing/surprising, and leaks information about how the addon was precompiled, which may change without notice.
+(4) and (5) together are almost impossible - normally, if you `npm link` from a project with a `dist/` folder, you need to include the `dist/` in any deep imports. However, including `dist/` in the import path is both confusing, and leaks information about how the addon was precompiled, making our build system more brittle should we need to change it in the future.
 
-We could change the build output to the root of an addon, meaning no `dist/` path is necessary. But that makes addon authors have to deal with built files cluttering their project root while developing.
+We could dump built files into the top level directory of the addon, meaning no `dist/` path is necessary. But that means addon authors will have to deal with built files cluttering their project root while developing via npm link.
 
-So to handle (4) and (5), we do a bit of sleight-of-hand: we patch Node's module lookup to automatically look in the `dist` folder of an addon when deep importing.
+So to handle (4) and (5), we have to resort to an unfortunate bit of "magic": we patch Node's module lookup to automatically look in the `dist` folder of an addon when deep importing.
